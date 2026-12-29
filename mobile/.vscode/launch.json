@@ -1,0 +1,143 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "mobile",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "mobile (profile mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "mobile (release mode)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "immich_lint",
+            "cwd": "immich_lint",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "ui",
+            "cwd": "packages\\ui",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "ui (profile mode)",
+            "cwd": "packages\\ui",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "ui (release mode)",
+            "cwd": "packages\\ui",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "pub",
+            "cwd": ".isar\\examples\\pub",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "pub (profile mode)",
+            "cwd": ".isar\\examples\\pub",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "pub (release mode)",
+            "cwd": ".isar\\examples\\pub",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "isar",
+            "cwd": ".isar\\packages\\isar",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "isar_flutter_libs",
+            "cwd": ".isar\\packages\\isar_flutter_libs",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "isar_flutter_libs (profile mode)",
+            "cwd": ".isar\\packages\\isar_flutter_libs",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "isar_flutter_libs (release mode)",
+            "cwd": ".isar\\packages\\isar_flutter_libs",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "isar_generator",
+            "cwd": ".isar\\packages\\isar_generator",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "isar_inspector",
+            "cwd": ".isar\\packages\\isar_inspector",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "isar_inspector (profile mode)",
+            "cwd": ".isar\\packages\\isar_inspector",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "isar_inspector (release mode)",
+            "cwd": ".isar\\packages\\isar_inspector",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "isar_test",
+            "cwd": ".isar\\packages\\isar_test",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "isar_test (profile mode)",
+            "cwd": ".isar\\packages\\isar_test",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "isar_test (release mode)",
+            "cwd": ".isar\\packages\\isar_test",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}

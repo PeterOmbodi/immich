@@ -1,0 +1,159 @@
+import 'remote_asset.entity.dart';
+import 'stack.entity.dart';
+import 'local_asset.entity.dart';
+import 'local_album.entity.dart';
+import 'local_album_asset.entity.dart';
+import 'trash_sync.entity.dart';
+
+mergedAsset2:
+SELECT
+	rae.id as remote_id,
+	(SELECT lae.id FROM local_asset_entity lae WHERE lae.checksum = rae.checksum LIMIT 1) as local_id,
+	rae.name,
+	rae."type",
+	rae.created_at as created_at,
+	rae.updated_at,
+	CASE WHEN tse.checksum IS NOT NULL THEN NULL ELSE rae.deleted_at END AS deleted_at,
+	rae.width,
+	rae.height,
+	rae.duration_in_seconds,
+	rae.is_favorite,
+	rae.thumb_hash,
+	rae.checksum,
+	rae.owner_id,
+	rae.live_photo_video_id,
+	0 as orientation,
+	rae.stack_id
+FROM
+	remote_asset_entity rae
+LEFT JOIN
+	stack_entity se ON rae.stack_id = se.id
+LEFT JOIN (
+	SELECT DISTINCT checksum FROM trash_sync_entity WHERE is_sync_approved IS NOT NULL
+) tse ON tse.checksum = rae.checksum
+WHERE
+	(
+		CASE WHEN tse.checksum IS NOT NULL THEN NULL ELSE rae.deleted_at END IS NULL
+		OR (
+			EXISTS (
+				SELECT 1 FROM local_asset_entity lae WHERE lae.checksum = rae.checksum
+			)
+		)
+	)
+	AND rae.visibility = 0 -- timeline visibility
+	AND rae.owner_id IN :user_ids
+	AND (
+		rae.stack_id IS NULL
+		OR rae.id = se.primary_asset_id
+	)
+
+UNION ALL
+
+SELECT
+	NULL as remote_id,
+	lae.id as local_id,
+	lae.name,
+	lae."type",
+	lae.created_at as created_at,
+	lae.updated_at,
+	NULL as deleted_at,
+	lae.width,
+	lae.height,
+	lae.duration_in_seconds,
+	lae.is_favorite,
+	NULL as thumb_hash,
+	lae.checksum,
+	NULL as owner_id,
+	NULL as live_photo_video_id,
+	lae.orientation,
+	NULL as stack_id
+FROM
+	local_asset_entity lae
+WHERE
+	(
+		NOT EXISTS (
+			SELECT 1 FROM remote_asset_entity rae	WHERE rae.checksum = lae.checksum AND rae.owner_id IN :user_ids
+		)
+			OR EXISTS (
+				SELECT 1 FROM trash_sync_entity tse WHERE tse.checksum = lae.checksum AND tse.is_sync_approved = 0
+			)
+		)
+AND EXISTS (
+	SELECT 1 FROM local_album_asset_entity laa
+	INNER JOIN local_album_entity la on laa.album_id = la.id
+	WHERE laa.asset_id = lae.id AND la.backup_selection = 0 -- selected
+)
+AND NOT EXISTS (
+    SELECT 1 FROM local_album_asset_entity laa
+    INNER JOIN local_album_entity la on laa.album_id = la.id
+    WHERE laa.asset_id = lae.id AND la.backup_selection = 2 -- excluded
+)
+AND lae.id = (
+	SELECT MIN(id) FROM local_asset_entity lae2
+	WHERE lae2.checksum = lae.checksum OR (lae2.checksum IS NULL AND lae.checksum IS NULL)
+)
+ORDER BY created_at DESC
+LIMIT $limit;
+
+mergedBucket(:group_by AS INTEGER):
+SELECT
+	COUNT(*) as asset_count,
+	 CASE
+        WHEN :group_by = 0 THEN STRFTIME('%Y-%m-%d', created_at, 'localtime') -- day
+        WHEN :group_by = 1 THEN STRFTIME('%Y-%m', created_at, 'localtime') -- month
+    END AS bucket_date
+FROM
+(
+	SELECT
+		rae.created_at
+	FROM
+		remote_asset_entity rae
+	LEFT JOIN
+        stack_entity se ON rae.stack_id = se.id
+	LEFT JOIN (
+		SELECT DISTINCT checksum FROM trash_sync_entity WHERE is_sync_approved IS NOT NULL
+	) tse ON tse.checksum = rae.checksum
+	WHERE
+		(
+			CASE WHEN tse.checksum IS NOT NULL THEN NULL ELSE rae.deleted_at END IS NULL
+			OR EXISTS (
+				SELECT 1 FROM local_asset_entity lae WHERE lae.checksum = rae.checksum
+			)
+		)
+		AND rae.visibility = 0 -- timeline visibility
+		AND rae.owner_id in :user_ids
+		AND (
+			rae.stack_id IS NULL
+			OR rae.id = se.primary_asset_id
+		)
+	UNION ALL
+	SELECT
+		lae.created_at
+	FROM
+		local_asset_entity lae
+	WHERE
+		(
+			NOT EXISTS (
+				SELECT 1 FROM remote_asset_entity rae	WHERE rae.checksum = lae.checksum AND rae.owner_id IN :user_ids
+			)
+			OR EXISTS (
+				SELECT 1 FROM trash_sync_entity tse	WHERE tse.checksum = lae.checksum AND tse.is_sync_approved = 0
+			)
+		)
+	AND EXISTS (
+		SELECT 1 FROM local_album_asset_entity laa
+		INNER JOIN local_album_entity la on laa.album_id = la.id
+		WHERE laa.asset_id = lae.id AND la.backup_selection = 0 -- selected
+	)
+	AND NOT EXISTS (
+		SELECT 1 FROM local_album_asset_entity laa
+		INNER JOIN local_album_entity la on laa.album_id = la.id
+		WHERE laa.asset_id = lae.id AND la.backup_selection = 2 -- excluded
+	)
+	AND lae.id = (
+		SELECT MIN(id) FROM local_asset_entity lae2
+		WHERE lae2.checksum = lae.checksum OR (lae2.checksum IS NULL AND lae.checksum IS NULL)
+	)
+)
+GROUP BY bucket_date
+ORDER BY bucket_date DESC;
